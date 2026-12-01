@@ -77,7 +77,9 @@ sourceSets {
 
 dependencies {
     intellijPlatform {
-        create(prop("platformType"), platformVersion)
+        // IntelliJ IDEA Community has no installer since 2025.3: its archive comes from the IntelliJ Maven repository,
+        // as for LSP4IJ
+        create(prop("platformType"), platformVersion, useInstaller = false)
         // Bundled Plugin Dependencies. Uses `platformBundledPlugins` property from the gradle.properties file for bundled IntelliJ Platform plugins.
         val platformBundledPlugins =  ArrayList<String>()
         platformBundledPlugins.addAll(providers.gradleProperty("platformBundledPlugins").map { it.split(',').map(String::trim).filter(String::isNotEmpty) }.get())
@@ -165,7 +167,7 @@ dependencies {
     testImplementation(libs.junit)
 }
 
-// Set the JVM language level used to build the project: Java 21, the version of the JetBrains Runtime of IntelliJ 2025.1,
+// Set the JVM language level used to build the project: Java 21, the version of the JetBrains Runtime of IntelliJ 2025.3,
 // the oldest supported platform.
 kotlin {
     jvmToolchain {
@@ -196,7 +198,7 @@ intellijPlatform {
                 types = listOf(IntelliJPlatformType.IntellijIdeaCommunity)
                 channels = listOf(ProductRelease.Channel.RELEASE) // Only stable releases
                 sinceBuild = properties("pluginSinceBuild") // From the minimum supported version
-                untilBuild = "252.*" // Up to current major version
+                untilBuild = "263.*" // Up to current major version
             }
         }
         freeArgs = listOf(
