@@ -14,6 +14,7 @@ import com.intellij.extapi.psi.PsiFileBase;
 import com.intellij.openapi.fileTypes.FileType;
 import com.intellij.psi.FileViewProvider;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.templateLanguages.OuterLanguageElement;
 import com.redhat.devtools.intellij.qute.lang.QuteFileType;
 import com.redhat.devtools.intellij.qute.lang.QuteLanguage;
 import org.jetbrains.annotations.NotNull;
@@ -41,8 +42,8 @@ public class QutePsiFile extends PsiFileBase {
         // First, try to find element in Qute language
         PsiElement quteElement = viewProvider.findElementAt(offset, QuteLanguage.INSTANCE);
 
-        // If found in Qute tree, return it
-        if (quteElement != null) {
+        // If found in Qute tree, return it, unless it only stands for the template data (HTML...) there
+        if (quteElement != null && !(quteElement instanceof OuterLanguageElement)) {
             return quteElement;
         }
 
