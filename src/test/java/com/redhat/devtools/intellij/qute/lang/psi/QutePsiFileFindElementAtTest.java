@@ -11,12 +11,17 @@
  *******************************************************************************/
 package com.redhat.devtools.intellij.qute.lang.psi;
 
+import com.intellij.openapi.application.WriteAction;
+import com.intellij.openapi.fileTypes.FileTypeManager;
+import com.intellij.openapi.util.Disposer;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
+import com.intellij.psi.templateLanguages.TemplateLanguageFileViewProvider;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.redhat.devtools.intellij.qute.lang.QuteASTObjectPart;
 import com.redhat.devtools.intellij.qute.lang.QuteASTPropertyPart;
 import com.redhat.devtools.intellij.qute.lang.QuteFileType;
+import com.redhat.devtools.intellij.qute.lang.QuteLanguage;
 
 /**
  * Tests for {@link QutePsiFile#findElementAt(int)} to verify it returns
@@ -96,6 +101,21 @@ public class QutePsiFileFindElementAtTest extends BasePlatformTestCase {
         // Find element at 'n' in {name}
         PsiElement quteElement = file.findElementAt(13);
         assertNotNull("Qute element should not be null", quteElement);
+    }
+
+    public void testFindElementAt_TextOfATemplateWhoseExtensionHasNoLanguage() {
+        // A Qute template whose extension has no language of its own: its template data is Qute itself, which has no
+        // other tree, so its text is only an outer element of the Qute tree
+        WriteAction.run(() -> FileTypeManager.getInstance().associateExtension(QuteFileType.QUTE, "qtpl"));
+        Disposer.register(getTestRootDisposable(), () -> WriteAction.run(
+                () -> FileTypeManager.getInstance().removeAssociatedExtension(QuteFileType.QUTE, "qtpl")));
+        PsiFile file = myFixture.configureByText("index.qtpl", "{item}\nsome text");
+        assertEquals(QuteLanguage.INSTANCE,
+                ((TemplateLanguageFileViewProvider) file.getViewProvider()).getTemplateDataLanguage());
+
+        // Find element at 's' in "some text"
+        PsiElement textElement = file.findElementAt(file.getText().indexOf("some"));
+        assertNotNull("Text element should not be null", textElement);
     }
 
     @Override

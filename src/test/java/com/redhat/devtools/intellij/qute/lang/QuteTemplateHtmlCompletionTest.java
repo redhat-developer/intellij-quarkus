@@ -17,19 +17,21 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.LanguageSubstitutor;
 import com.intellij.psi.LanguageSubstitutors;
-import com.intellij.psi.templateLanguages.OuterLanguageElement;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
+import com.redhat.devtools.intellij.qute.lang.psi.QuteTokenType;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The HTML of a Qute template completes as in an HTML file: its tags are offered (redhat-developer/lsp4ij#2523).
+ * In the HTML of a Qute template, completion offers the HTML tags, while a Qute expression of the template still gives
+ * its Qute element (redhat-developer/lsp4ij#2523).
  */
 public class QuteTemplateHtmlCompletionTest extends BasePlatformTestCase {
 
     @Override
     protected void setUp() throws Exception {
         super.setUp();
-        // As QuteLanguageSubstitutor does for an HTML file of the templates of a Quarkus module with Qute
+        // QuteLanguageSubstitutor makes an HTML template of a module with the Qute library a Qute template, but leaves
+        // the files of this light test project HTML, as it has no Qute library: make every HTML file one here instead
         LanguageSubstitutors.getInstance().addExplicitExtension(HTMLLanguage.INSTANCE, new LanguageSubstitutor() {
             @Override
             public Language getLanguage(@NotNull VirtualFile file, @NotNull Project project) {
@@ -49,10 +51,16 @@ public class QuteTemplateHtmlCompletionTest extends BasePlatformTestCase {
     private void assertTagsAreOffered(String text) {
         var file = myFixture.configureByText("index.html", text);
         assertTrue("the file must be a Qute template", QuteLanguage.isQuteLanguage(file.getLanguage()));
+
+        var expression = file.findElementAt(file.getText().indexOf("item"));
+        assertNotNull(expression);
+        assertEquals("the element of the Qute expression must be the Qute tree's",
+                QuteTokenType.QUTE_EXPRESSION_OBJECT_PART, expression.getNode().getElementType());
+
         var element = file.findElementAt(myFixture.getCaretOffset());
         assertNotNull(element);
-        assertFalse("the element at the caret must be the one of the HTML, not the outer element of the Qute tree: "
-                + element, element instanceof OuterLanguageElement);
+        assertEquals("the element at the caret must be the HTML tree's, not an outer element of the Qute tree: "
+                + element, HTMLLanguage.INSTANCE, element.getContainingFile().getLanguage());
 
         myFixture.completeBasic();
 
