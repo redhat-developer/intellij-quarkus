@@ -14,6 +14,7 @@ import com.intellij.extapi.psi.PsiFileBase;
 import com.intellij.openapi.fileTypes.FileType;
 import com.intellij.psi.FileViewProvider;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.templateLanguages.OuterLanguageElement;
 import com.redhat.devtools.intellij.qute.lang.QuteFileType;
 import com.redhat.devtools.intellij.qute.lang.QuteLanguage;
 import org.jetbrains.annotations.NotNull;
@@ -34,19 +35,18 @@ public class QutePsiFile extends PsiFileBase {
 
     @Override
     public @Nullable PsiElement findElementAt(int offset) {
-        // For template language files with TemplateLanguageFileViewProvider,
-        // we need to search in the Qute language tree, not the template data language tree
+        // A Qute expression or section is found in the Qute tree, which spans the whole file
         FileViewProvider viewProvider = getViewProvider();
-
-        // First, try to find element in Qute language
         PsiElement quteElement = viewProvider.findElementAt(offset, QuteLanguage.INSTANCE);
-
-        // If found in Qute tree, return it
-        if (quteElement != null) {
+        if (quteElement != null && !(quteElement instanceof OuterLanguageElement)) {
             return quteElement;
         }
 
-        // Otherwise, fallback to default behavior (template data language like HTML)
-        return super.findElementAt(offset);
+        // The template data (HTML...) is only an outer element of the Qute tree: give the element of its own tree, so
+        // that its language's features, such as completion, apply there (redhat-developer/lsp4ij#2523). Template data
+        // which is Qute itself, as for an extension with no language of its own, has no other tree: give the outer
+        // element then
+        PsiElement element = super.findElementAt(offset);
+        return element != null ? element : quteElement;
     }
 }
