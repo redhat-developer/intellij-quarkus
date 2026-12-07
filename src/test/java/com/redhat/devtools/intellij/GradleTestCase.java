@@ -10,9 +10,12 @@
  ******************************************************************************/
 package com.redhat.devtools.intellij;
 
+import com.intellij.codeInsight.ExternalAnnotationsManager;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.module.ModuleUtilCore;
+import com.intellij.openapi.project.ProjectManager;
 import com.intellij.openapi.util.Couple;
+import com.intellij.testFramework.TestApplicationManager;
 import com.redhat.devtools.intellij.quarkus.buildtool.gradle.AbstractGradleToolDelegate;
 import org.gradle.tooling.GradleConnector;
 import org.gradle.tooling.ProjectConnection;
@@ -67,6 +70,17 @@ public abstract class GradleTestCase extends GradleImportingTestCase {
 
     protected File getMavenRepository() {
         return new File(System.getProperty("user.home") + File.separatorChar + ".m2" + File.separator + "repository");
+    }
+
+    @Override
+    public void setUp() throws Exception {
+        // The default project's ExternalAnnotationsManager, which IntelliJ creates the first time a test reads a class of a
+        // library, keeps a document listener, which the fixture's leak check reports as a leak of that test before IntelliJ
+        // 2026.3, whose check ignores it. Created here, before the application starts the test fixture, it exists before
+        // the check takes its snapshot at the end of setUp.
+        TestApplicationManager.getInstance();
+        ExternalAnnotationsManager.getInstance(ProjectManager.getInstance().getDefaultProject());
+        super.setUp();
     }
 
     @Parameterized.Parameters(name = "{index}: with Gradle-{0}")
