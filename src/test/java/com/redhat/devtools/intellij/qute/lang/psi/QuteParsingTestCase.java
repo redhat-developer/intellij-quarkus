@@ -45,13 +45,7 @@ public class QuteParsingTestCase extends ParsingTestCase  {
      * got the defaults of this test's application in place of QuteFileViewProvider and QuteASTFactory.
      */
     private static void forgetTheFileViewProviderAndTheASTFactory() {
-        LanguageFileViewProviders.INSTANCE.clearCache(QuteLanguage.INSTANCE);
-        LanguageASTFactory.INSTANCE.clearCache(QuteLanguage.INSTANCE);
-    }
-
-    @Override
-    protected void tearDown() throws Exception {
-        // This test runs against a MockApplication which does not load the Qute plugin
+         // This test runs against a MockApplication which does not load the Qute plugin
         // extensions (AST factory, file view provider factory). The language extensions
         // are cached statically, so they must be cleared to let the following tests,
         // which run with the real application, resolve them again.
@@ -59,7 +53,6 @@ public class QuteParsingTestCase extends ParsingTestCase  {
         LanguageASTFactory.INSTANCE.clearCache(QuteLanguage.INSTANCE);
         LanguageFileViewProviders.INSTANCE.clearCache(QuteLanguage.INSTANCE);
         LanguageParserDefinitions.INSTANCE.clearCache(QuteLanguage.INSTANCE);
-        super.tearDown();
     }
 
     @Override
