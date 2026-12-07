@@ -2,6 +2,7 @@ package com.redhat.devtools.intellij.qute.lang.psi;
 
 import com.intellij.lang.LanguageASTFactory;
 import com.intellij.lang.LanguageParserDefinitions;
+import com.intellij.lang.ParserDefinition;
 import com.intellij.mock.MockSmartPointerManager;
 import com.intellij.openapi.application.ex.PathManagerEx;
 import com.intellij.psi.LanguageFileViewProviders;
@@ -24,6 +25,28 @@ public class QuteParsingTestCase extends ParsingTestCase  {
     protected void setUp() throws Exception {
         super.setUp();
         project.registerService(SmartPointerManager.class, new MockSmartPointerManager());
+        forgetTheFileViewProviderAndTheASTFactory();
+    }
+
+    @Override
+    protected void tearDown() throws Exception {
+        try {
+            // while this test's application still answers for the extension points that clearing them reads
+            forgetTheFileViewProviderAndTheASTFactory();
+        } finally {
+            super.tearDown();
+        }
+    }
+
+    /**
+     * The Qute language keeps the file view provider and the AST factory it was given first in its user data, for the
+     * whole JVM. ParsingTestCase forgets the parser definition but not these, so without this, these tests got the
+     * platform's QuteFileViewProvider when a platform test ran before them, and the platform tests which ran after them
+     * got the defaults of this test's application in place of QuteFileViewProvider and QuteASTFactory.
+     */
+    private static void forgetTheFileViewProviderAndTheASTFactory() {
+        LanguageFileViewProviders.INSTANCE.clearCache(QuteLanguage.INSTANCE);
+        LanguageASTFactory.INSTANCE.clearCache(QuteLanguage.INSTANCE);
     }
 
     @Override
