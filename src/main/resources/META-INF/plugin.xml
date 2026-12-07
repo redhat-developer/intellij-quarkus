@@ -6,6 +6,18 @@
     </vendor>
 
     <change-notes><![CDATA[
+    <h3>2.7.0</h3>
+    <ul>
+      <li><b>Quarkus Flow support:</b> Ctrl/Cmd-click navigation from <code>@Identifier("...")</code> to its workflow file</li>
+      <li>Requires IntelliJ Platform 2025.3 or later</li>
+      <li>Fixed Qute template HTML completion regression</li>
+      <li>Fixed crash on IntelliJ 2026.2 with WSL2 projects</li>
+      <li>Fixed New Project wizard failure (Jackson MismatchedInputException)</li>
+      <li>Initialize MicroProfileProjectRuntime outside read action for better performance</li>
+      <li>Compile against LSP4J 1.0.0 and fix failing tests</li>
+    </ul>
+    Learn more in the <a href="https://github.com/redhat-developer/intellij-quarkus/milestone/56?closed=1">changelog</a>.
+
     <h3>2.6.1</h3>
     <ul>
       <li>Use LSP4MP 0.18.0 which migrates to LSP4J 1.0.0, fixing broken hover, completion and definition in microprofile-config.properties and application.properties</li>
