@@ -13,6 +13,7 @@ package com.redhat.devtools.intellij;
 import com.intellij.codeInsight.ExternalAnnotationsManager;
 import com.intellij.maven.testFramework.MavenImportingTestCase;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.WriteAction;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.module.ModuleManager;
 import com.intellij.openapi.project.Project;
@@ -59,7 +60,8 @@ public abstract class MavenModuleImportingTestCase extends MavenImportingTestCas
     TestApplicationManager.getInstance();
     ExternalAnnotationsManager.getInstance(ProjectManager.getInstance().getDefaultProject());
     myFixture.setUp();
-    LanguageLevelProjectExtension.getInstance(myFixture.getProject()).setLanguageLevel(LanguageLevel.JDK_17);
+    // Under a write action, which IntelliJ 2025.3 requires
+    WriteAction.runAndWait(() -> LanguageLevelProjectExtension.getInstance(myFixture.getProject()).setLanguageLevel(LanguageLevel.JDK_17));
   }
 
   private static int counter = 0;

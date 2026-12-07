@@ -3,52 +3,41 @@ package org.jetbrains.plugins.gradle.importing
 
 import com.intellij.openapi.util.Version
 import org.gradle.util.GradleVersion
-import org.jetbrains.plugins.gradle.frameworkSupport.buildscript.isTaskConfigurationAvoidanceSupported
-import org.jetbrains.plugins.gradle.frameworkSupport.script.ScriptElement.Statement.Expression
-import org.jetbrains.plugins.gradle.frameworkSupport.script.ScriptTreeBuilder
-import org.jetbrains.plugins.gradle.testFramework.util.buildscript.TestGroovyDslGradleBuildScriptBuilder
+import org.jetbrains.annotations.ApiStatus
+import org.jetbrains.plugins.gradle.frameworkSupport.GradleDsl
+import org.jetbrains.plugins.gradle.frameworkSupport.buildscript.AbstractGradleBuildScriptBuilder
+import org.jetbrains.plugins.gradle.frameworkSupport.script.GradleScriptElement.Statement.Expression
+import org.jetbrains.plugins.gradle.frameworkSupport.script.GradleScriptElement.Statement.Expression.BlockElement
+import org.jetbrains.plugins.gradle.frameworkSupport.script.GradleScriptTreeBuilder
 import java.io.File
 import java.util.function.Consumer
 import kotlin.apply as applyKt
 
+@ApiStatus.NonExtendable
 @Suppress("MemberVisibilityCanBePrivate", "unused")
 open class TestGradleBuildScriptBuilder(
-  gradleVersion: GradleVersion
-) : TestGroovyDslGradleBuildScriptBuilder<TestGradleBuildScriptBuilder>(gradleVersion) {
+  gradleVersion: GradleVersion,
+) : AbstractGradleBuildScriptBuilder<TestGradleBuildScriptBuilder>(gradleVersion, GradleDsl.GROOVY) {
 
   override fun apply(action: TestGradleBuildScriptBuilder.() -> Unit) = applyKt(action)
 
   fun withTask(name: String) = withTask(name, null)
-  fun withTask(name: String, type: String?) = withTask(name, type, null)
-  fun withTask(name: String, type: String?, dependsOn: String?) = withTask(name, type, dependsOn) {}
-  fun withTask(name: String, configure: ScriptTreeBuilder.() -> Unit) = withTask(name, null, configure)
-  fun withTask(name: String, type: String?, configure: ScriptTreeBuilder.() -> Unit) = withTask(name, type, null, configure)
-  fun withTask(name: String, type: String?, dependsOn: String?, configure: ScriptTreeBuilder.() -> Unit) =
+  fun withTask(name: String, type: String?) = withTask(name, type) {}
+  fun withTask(name: String, configure: GradleScriptTreeBuilder.() -> Unit) = withTask(name, null, configure)
+  fun withTask(name: String, type: String?, configure: GradleScriptTreeBuilder.() -> Unit) =
     withPostfix {
       val arguments = listOfNotNull(
         argument(name),
         type?.let { argument(code(it)) },
       )
-      call("tasks.create", arguments) {
-        if (dependsOn != null) {
-          call("dependsOn", dependsOn)
-        }
-        configure()
-      }
+      call("tasks.create", arguments, configure)
     }
-
-  fun registerTask(name: String, configure: ScriptTreeBuilder.() -> Unit) = apply {
-    assert(isTaskConfigurationAvoidanceSupported(gradleVersion))
-    withPostfix {
-      call("tasks.register", name, configure = configure)
-    }
-  }
 
   fun project(name: String, configure: Consumer<TestGradleBuildScriptBuilder>) = project(name) { configure.accept(this) }
   fun project(name: String, configure: TestGradleBuildScriptBuilder.() -> Unit) =
     withPrefix {
       call("project", name) {
-        addElements(TestGradleBuildScriptChildBuilder().also(configure).generateTree())
+        addElements(generateChildTree(configure))
       }
     }
 
@@ -59,7 +48,7 @@ open class TestGradleBuildScriptBuilder(
   fun configure(expression: Expression, configure: TestGradleBuildScriptBuilder.() -> Unit) =
     withPrefix {
       call("configure", expression) {
-        addElements(TestGradleBuildScriptChildBuilder().also(configure).generateTree())
+        addElements(generateChildTree(configure))
       }
     }
 
@@ -67,14 +56,14 @@ open class TestGradleBuildScriptBuilder(
   fun allprojects(configure: TestGradleBuildScriptBuilder.() -> Unit) =
     withPrefix {
       call("allprojects") {
-        addElements(TestGradleBuildScriptChildBuilder().also(configure).generateTree())
+        addElements(generateChildTree(configure))
       }
     }
 
   fun subprojects(configure: TestGradleBuildScriptBuilder.() -> Unit) =
     withPrefix {
       call("subprojects") {
-        addElements(TestGradleBuildScriptChildBuilder().also(configure).generateTree())
+        addElements(generateChildTree(configure))
       }
     }
 
@@ -114,6 +103,10 @@ open class TestGradleBuildScriptBuilder(
     return super.generate()
   }
 
+  private fun generateChildTree(configure: TestGradleBuildScriptBuilder.() -> Unit): BlockElement {
+    return TestGradleBuildScriptChildBuilder().also(configure).generateTree()
+  }
+
   private inner class TestGradleBuildScriptChildBuilder : TestGradleBuildScriptBuilder(gradleVersion) {
 
     override fun withJavaPlugin() =
@@ -129,7 +122,7 @@ open class TestGradleBuildScriptBuilder(
   companion object {
     const val LICENCE = "Build script is generated by TestGradleBuildScriptBuilder"
 
-    const val IDEA_EXT_PLUGIN_VERSION = "1.1.3"
+    const val IDEA_EXT_PLUGIN_VERSION = "1.2"
 
     @JvmStatic
     fun extPluginVersionIsAtLeast(version: String) =
