@@ -255,7 +255,7 @@ When editing `application.properties` files, you have access to:
 
 ## Requirements
 
-  * Intellij IDEA 2024.2 or more recent (we **try** to support the last 4 major IDEA releases)
+  * IntelliJ IDEA 2025.3 or more recent (Quarkus Tools supports the IntelliJ releases of the last year)
   * Java JDK (or JRE) 17 or more recent
 
     ​    

@@ -182,7 +182,7 @@ abstract class MavenTestCase : UsefulTestCase() {
 
   protected fun waitForMavenUtilRunnablesComplete() {
     PlatformTestUtil.waitWithEventsDispatching(
-      { "Waiting for MavenUtils runnables completed" + MavenUtil.getUncompletedRunnables() },
+      { "Waiting for MavenUtils runnables completed" + MavenUtil.uncompletedRunnables },
       { MavenUtil.noUncompletedRunnables() }, 15)
   }
 
@@ -260,7 +260,7 @@ abstract class MavenTestCase : UsefulTestCase() {
   private fun tearDownEmbedders() {
     val manager = MavenProjectsManager.getInstanceIfCreated(myProject!!)
     if (manager == null) return
-    manager.embeddersManager.releaseInTests()
+    manager.embeddersManager.reset()
   }
 
 
@@ -347,7 +347,7 @@ abstract class MavenTestCase : UsefulTestCase() {
     }
 
   protected val repositoryFile: File
-    get() = mavenGeneralSettings.effectiveLocalRepository
+    get() = MavenSettingsCache.getInstance(myProject!!).getEffectiveUserLocalRepo().toFile()
 
   protected val projectPath: String
     get() = myProjectRoot!!.path
