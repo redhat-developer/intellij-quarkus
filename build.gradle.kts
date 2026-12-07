@@ -195,7 +195,9 @@ intellijPlatform {
         verificationReportsFormats = listOf(MARKDOWN, PLAIN)
         ides {
             select {
-                types = listOf(IntelliJPlatformType.IntellijIdeaCommunity)
+                // IntelliJ IDEA Community has no release of its own from 2025.3 on, where IntelliJ IDEA is one product,
+                // released as IU, which bundles every plugin that Quarkus Tools depends on
+                types = listOf(IntelliJPlatformType.IntellijIdeaUltimate)
                 channels = listOf(ProductRelease.Channel.RELEASE) // Only stable releases
                 sinceBuild = properties("pluginSinceBuild") // From the minimum supported version
                 untilBuild = "263.*" // Up to current major version
