@@ -14,12 +14,15 @@
 package com.redhat.devtools.intellij.quarkus.json;
 
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.ModalityState;
+import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.progress.EmptyProgressIndicator;
 import com.intellij.openapi.project.DumbService;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Key;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.util.concurrency.AppExecutorUtil;
 import com.jetbrains.jsonSchema.extension.JsonSchemaFileProvider;
 import com.jetbrains.jsonSchema.extension.SchemaType;
 import com.jetbrains.jsonSchema.impl.JsonSchemaVersion;
@@ -39,6 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
+import java.util.concurrent.Callable;
 
 /**
  * Json Schema provider used to provide completion, validation, hover in application.yaml.
@@ -199,38 +203,53 @@ public class ApplicationYamlJsonSchemaFileProvider implements JsonSchemaFileProv
         // Generate and update the Json Schema when indexed files are finished.
         DumbService.getInstance(project)
                 .runWhenSmart(() -> {
-                    // Check if previous start of Json Schema update is relevant
                     if (isCanceled(currentUpdatedTime)) {
+                        updating = false;
                         return;
                     }
-                    ApplicationManager.getApplication()
-                            .runWriteAction(() -> {
-                                // Check if previous start of Json Schema update is relevant
+                    // Collect MicroProfile/Quarkus properties and generate JSON schema in a background read
+                    // action to avoid blocking the EDT with heavy PSI work and disk I/O.
+                    ReadAction
+                            .nonBlocking((Callable<String>) () -> {
                                 if (isCanceled(currentUpdatedTime)) {
-                                    return;
+                                    return null;
                                 }
+                                MicroProfileProjectInfo info = PropertiesManager.getInstance().getMicroProfileProjectInfo(module,
+                                        MicroProfilePropertiesScope.SOURCES_AND_DEPENDENCIES, ClasspathKind.TEST, PsiUtilsLSImpl.getInstance(project),
+                                        DocumentFormat.Markdown, new ProgressIndicatorWrapper(new EmptyProgressIndicator()) {
+                                            @Override
+                                            public boolean isCanceled() {
+                                                return super.isCanceled() || ApplicationYamlJsonSchemaFileProvider.this.isCanceled(currentUpdatedTime);
+                                            }
+                                        });
+                                return isCanceled(currentUpdatedTime) ? null : JSONSchemaUtils.toJSONSchema(info, false);
+                            })
+                            .inSmartMode(project)
+                            .finishOnUiThread(ModalityState.defaultModalityState(), schemaContent -> {
                                 try {
-                                    // Collect all MicroProfile/Quarksu properties from the given module.
-                                    MicroProfileProjectInfo info = PropertiesManager.getInstance().getMicroProfileProjectInfo(module,
-                                            MicroProfilePropertiesScope.SOURCES_AND_DEPENDENCIES, ClasspathKind.TEST, PsiUtilsLSImpl.getInstance(project),
-                                            DocumentFormat.Markdown, new ProgressIndicatorWrapper(new EmptyProgressIndicator()) {
-                                                @Override
-                                                public boolean isCanceled() {
-                                                    return super.isCanceled() || ApplicationYamlJsonSchemaFileProvider.this.isCanceled(currentUpdatedTime);
-                                                }
-                                            });
-                                    // Generate Json Schema
-                                    String schemaContent = JSONSchemaUtils.toJSONSchema(info, false);
-                                    if (isCanceled(currentUpdatedTime)) {
+                                    if (schemaContent == null || isCanceled(currentUpdatedTime)) {
                                         return;
                                     }
-                                    // Update file with the generated Json Schema
-                                    updateFileContent(schemaContent, jsonSchemaFile);
+                                    // Only the VFS write requires a write action
+                                    ApplicationManager.getApplication().runWriteAction(() -> {
+                                        if (!isCanceled(currentUpdatedTime)) {
+                                            updateFileContent(schemaContent, jsonSchemaFile);
+                                        }
+                                    });
                                 } catch (Exception e) {
-                                    LOGGER.error("Error while generating Quarkus Json Schema for the module '{}.", module.getName(), e);
+                                    LOGGER.error("Error while generating Quarkus Json Schema for the module '{}'.", module.getName(), e);
                                 } finally {
                                     updating = false;
                                 }
+                            })
+                            .submit(AppExecutorUtil.getAppExecutorService())
+                            .onError(error -> {
+                                // finishOnUiThread is not called when the read action fails or is permanently
+                                // cancelled. Reset both flags so the next schema request triggers a new update.
+                                ApplicationManager.getApplication().invokeLater(() -> {
+                                    updating = false;
+                                    updatedTime = 0;
+                                });
                             });
                 });
     }
