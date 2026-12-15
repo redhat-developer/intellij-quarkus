@@ -91,6 +91,22 @@ public class MicroProfileReactiveMessagingTest extends LSP4MPMavenModuleImportin
     }
 
     @Test
+    public void testNoFalsePositiveOnDefaultValue() throws Exception {
+        Module javaProject = createMavenModule(new File("projects/lsp4mp/projects/maven/microprofile-reactive-messaging"));
+        IPsiUtils utils = PsiUtilsLSImpl.getInstance(getProject());
+
+        MicroProfileJavaDiagnosticsParams diagnosticsParams = new MicroProfileJavaDiagnosticsParams();
+        VirtualFile javaFile = LocalFileSystem.getInstance().refreshAndFindFileByPath(ModuleUtilCore.getModuleDirPath(javaProject) + "/src/main/java/org/acme/kafka/PriceEndpoint.java");
+        String uri = VfsUtilCore.virtualToIoFile(javaFile).toURI().toString();
+
+        diagnosticsParams.setUris(Arrays.asList(uri));
+        diagnosticsParams.setDocumentFormat(DocumentFormat.Markdown);
+
+        // @DefaultValue("") is a valid JAX-RS annotation and must not trigger BLANK_CHANNEL_NAME
+        assertJavaDiagnostics(diagnosticsParams, utils);
+    }
+
+    @Test
     public void testBlankAnnotation() throws Exception {
         Module javaProject = createMavenModule(new File("projects/lsp4mp/projects/maven/microprofile-reactive-messaging"));
         IPsiUtils utils = PsiUtilsLSImpl.getInstance(getProject());
