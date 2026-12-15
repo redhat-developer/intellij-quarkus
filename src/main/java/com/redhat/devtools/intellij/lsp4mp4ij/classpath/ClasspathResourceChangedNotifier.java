@@ -105,10 +105,14 @@ public class ClasspathResourceChangedNotifier implements Disposable {
         if (isDisposed()) {
             return;
         }
+        final Set<Pair<VirtualFile, Module>> snapshot;
         synchronized (sourceFiles) {
-            // Java, config sources files has changed
-            project.getMessageBus().syncPublisher(ClasspathResourceChangedManager.TOPIC).sourceFilesChanged(sourceFiles);
+            snapshot = new HashSet<>(sourceFiles);
             sourceFiles.clear();
+        }
+        if (!snapshot.isEmpty()) {
+            // Java, config sources files has changed
+            project.getMessageBus().syncPublisher(ClasspathResourceChangedManager.TOPIC).sourceFilesChanged(snapshot);
         }
         if (librariesChanged) {
             // Java Libraries has changed
