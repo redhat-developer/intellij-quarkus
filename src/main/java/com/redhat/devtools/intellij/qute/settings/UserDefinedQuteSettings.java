@@ -53,7 +53,7 @@ public class UserDefinedQuteSettings implements PersistentStateComponent<UserDef
 
     private final List<Runnable> myChangeHandlers = ContainerUtil.createConcurrentList();
 
-    public static @NotNull UserDefinedQuteSettings getInstance(@NotNull Project project) {
+    public static @Nullable UserDefinedQuteSettings getInstance(@NotNull Project project) {
         return project.getService(UserDefinedQuteSettings.class);
     }
 

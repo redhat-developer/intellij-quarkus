@@ -65,6 +65,7 @@ public class QuteConfigurable extends NamedConfigurable<UserDefinedQuteSettings>
     public void reset() {
         if (myView == null) return;
         UserDefinedQuteSettings settings = UserDefinedQuteSettings.getInstance(project);
+        if (settings == null) return;
         myView.setNativeModeSupportEnabled(settings.isNativeModeSupportEnabled());
         myView.setSplitSectionParameters(settings.getSplitSectionParameters());
         myView.setSplitSectionParametersIndentSize(settings.getSplitSectionParametersIndentSize());
@@ -74,6 +75,7 @@ public class QuteConfigurable extends NamedConfigurable<UserDefinedQuteSettings>
     public boolean isModified() {
         if (myView == null) return false;
         UserDefinedQuteSettings settings = UserDefinedQuteSettings.getInstance(project);
+        if (settings == null) return false;
         return myView.isNativeModeSupportEnabled() != settings.isNativeModeSupportEnabled()
                 || myView.getSplitSectionParameters() != settings.getSplitSectionParameters()
                 || myView.getSplitSectionParametersIndentSize() != settings.getSplitSectionParametersIndentSize();
@@ -83,6 +85,7 @@ public class QuteConfigurable extends NamedConfigurable<UserDefinedQuteSettings>
     public void apply() throws ConfigurationException {
         if (myView == null) return;
         UserDefinedQuteSettings settings = UserDefinedQuteSettings.getInstance(project);
+        if (settings == null) return;
         settings.setNativeModeSupportEnabled(myView.isNativeModeSupportEnabled());
         settings.setSplitSectionParameters(myView.getSplitSectionParameters());
         settings.setSplitSectionParametersIndentSize(myView.getSplitSectionParametersIndentSize());
