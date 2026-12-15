@@ -187,7 +187,7 @@ public class PropertiesManager {
                 }
             }
         }
-        return new UniqueResultsQuery<>(query);
+        return query != null ? new UniqueResultsQuery<>(query) : null;
     }
 
     @NotNull
