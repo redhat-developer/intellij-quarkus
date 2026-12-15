@@ -26,6 +26,7 @@ import org.eclipse.lsp4j.DiagnosticSeverity;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static com.redhat.devtools.intellij.lsp4mp4ij.psi.internal.reactivemessaging.MicroProfileReactiveMessagingConstants.CHANNEL_ANNOTATION;
 import static com.redhat.devtools.intellij.lsp4mp4ij.psi.internal.reactivemessaging.MicroProfileReactiveMessagingConstants.INCOMING_ANNOTATION;
 import static com.redhat.devtools.intellij.lsp4mp4ij.psi.internal.reactivemessaging.MicroProfileReactiveMessagingConstants.MICRO_PROFILE_REACTIVE_MESSAGING_DIAGNOSTIC_SOURCE;
 import static com.redhat.devtools.intellij.lsp4mp4ij.psi.internal.reactivemessaging.MicroProfileReactiveMessagingConstants.OUTGOING_ANNOTATION;
@@ -60,7 +61,8 @@ public class MicroProfileReactiveMessagingASTValidator extends JavaASTValidator 
     public boolean isAdaptedForDiagnostics(JavaDiagnosticsContext context) {
         Module javaProject = context.getJavaProject();
         boolean adapted = PsiTypeUtils.findType(javaProject, INCOMING_ANNOTATION) != null
-                || PsiTypeUtils.findType(javaProject, OUTGOING_ANNOTATION) != null;
+                || PsiTypeUtils.findType(javaProject, OUTGOING_ANNOTATION) != null
+                || PsiTypeUtils.findType(javaProject, CHANNEL_ANNOTATION) != null;
         return adapted;
     }
 
@@ -70,6 +72,11 @@ public class MicroProfileReactiveMessagingASTValidator extends JavaASTValidator 
     }
 
     private void validateIncomingOutgoingAnnotation(PsiAnnotation node) {
+        if (!AnnotationUtils.isMatchAnnotation(node, INCOMING_ANNOTATION)
+                && !AnnotationUtils.isMatchAnnotation(node, OUTGOING_ANNOTATION)
+                && !AnnotationUtils.isMatchAnnotation(node, CHANNEL_ANNOTATION)) {
+            return;
+        }
         try {
             PsiAnnotationMemberValue expression = AnnotationUtils.getAnnotationMemberValueExpression(node, ATTRIBUTE_VALUE);
             if (expression instanceof PsiLiteral
