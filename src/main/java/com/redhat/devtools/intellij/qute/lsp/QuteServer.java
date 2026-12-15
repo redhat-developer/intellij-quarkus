@@ -43,7 +43,8 @@ public class QuteServer extends OSProcessStreamConnectionProvider {
     @Override
     public Object getInitializationOptions(VirtualFile rootUri) {
         Map<String, Object> root = new HashMap<>();
-        Map<String, Object> settings = UserDefinedQuteSettings.getInstance(project).toSettingsForQuteLS();
+        var quteSettings = UserDefinedQuteSettings.getInstance(project);
+        Map<String, Object> settings = quteSettings != null ? quteSettings.toSettingsForQuteLS() : new HashMap<>();
         Map<String, Object> extendedClientCapabilities = new HashMap<>();
         Map<String, Object> commands = new HashMap<>();
         Map<String, Object> commandsKind = new HashMap<>();

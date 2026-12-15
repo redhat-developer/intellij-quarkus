@@ -65,7 +65,10 @@ public class QuteLanguageClient extends IndexAwareLanguageClient implements Qute
         connection.subscribe(ClasspathResourceChangedManager.TOPIC, this);
         inspectionsInfo = QuteInspectionsInfo.getQuteInspectionsInfo(project);
         connection.subscribe(ProfileChangeAdapter.TOPIC, this);
-        UserDefinedQuteSettings.getInstance(project).addChangeHandler(getDidChangeConfigurationListener());
+        var quteSettings = UserDefinedQuteSettings.getInstance(project);
+        if (quteSettings != null) {
+            quteSettings.addChangeHandler(getDidChangeConfigurationListener());
+        }
     }
 
     @Override
@@ -74,7 +77,10 @@ public class QuteLanguageClient extends IndexAwareLanguageClient implements Qute
         if (connection != null) {
             connection.disconnect();
         }
-        UserDefinedQuteSettings.getInstance(getProject()).removeChangeHandler(getDidChangeConfigurationListener());
+        var quteSettings = UserDefinedQuteSettings.getInstance(getProject());
+        if (quteSettings != null) {
+            quteSettings.removeChangeHandler(getDidChangeConfigurationListener());
+        }
     }
 
     /**
@@ -94,7 +100,8 @@ public class QuteLanguageClient extends IndexAwareLanguageClient implements Qute
 
     @Override
     protected Object createSettings() {
-        return UserDefinedQuteSettings.getInstance(getProject()).toSettingsForQuteLS();
+        var quteSettings = UserDefinedQuteSettings.getInstance(getProject());
+        return quteSettings != null ? quteSettings.toSettingsForQuteLS() : new HashMap<>();
     }
 
     @Override
