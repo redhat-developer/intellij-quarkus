@@ -70,7 +70,10 @@ public class QuarkusLanguageClient extends IndexAwareLanguageClient implements M
         inspectionsInfo = MicroProfileInspectionsInfo.getMicroProfileInspectionInfo(project);
         connection.subscribe(ProfileChangeAdapter.TOPIC, this);
         // Track MicroProfile settings changed to push them to the language server with LSP didChangeConfiguration.
-        UserDefinedMicroProfileSettings.getInstance(project).addChangeHandler(getDidChangeConfigurationListener());
+        UserDefinedMicroProfileSettings settings = UserDefinedMicroProfileSettings.getInstance(project);
+        if (settings != null) {
+            settings.addChangeHandler(getDidChangeConfigurationListener());
+        }
     }
 
     @Override
@@ -79,12 +82,16 @@ public class QuarkusLanguageClient extends IndexAwareLanguageClient implements M
         if (connection != null) {
             connection.disconnect();
         }
-        UserDefinedMicroProfileSettings.getInstance(getProject()).removeChangeHandler(getDidChangeConfigurationListener());
+        UserDefinedMicroProfileSettings settings = UserDefinedMicroProfileSettings.getInstance(getProject());
+        if (settings != null) {
+            settings.removeChangeHandler(getDidChangeConfigurationListener());
+        }
     }
 
     @Override
     protected Object createSettings() {
-        return UserDefinedMicroProfileSettings.getInstance(getProject()).toSettingsForMicroProfileLS();
+        UserDefinedMicroProfileSettings settings = UserDefinedMicroProfileSettings.getInstance(getProject());
+        return settings != null ? settings.toSettingsForMicroProfileLS() : Collections.emptyMap();
     }
 
     private void sendPropertiesChangeEvent(List<MicroProfilePropertiesScope> scope, Set<String> uris) {

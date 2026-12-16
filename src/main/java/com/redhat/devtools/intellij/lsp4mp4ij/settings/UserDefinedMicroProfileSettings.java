@@ -54,7 +54,7 @@ public class UserDefinedMicroProfileSettings implements PersistentStateComponent
 
     private final List<Runnable> myChangeHandlers = ContainerUtil.createConcurrentList();
 
-    public static @NotNull UserDefinedMicroProfileSettings getInstance(@NotNull Project project) {
+    public static @Nullable UserDefinedMicroProfileSettings getInstance(@NotNull Project project) {
         return project.getService(UserDefinedMicroProfileSettings.class);
     }
 

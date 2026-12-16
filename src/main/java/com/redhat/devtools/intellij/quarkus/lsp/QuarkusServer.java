@@ -44,7 +44,8 @@ public class QuarkusServer extends OSProcessStreamConnectionProvider {
     @Override
     public Object getInitializationOptions(VirtualFile rootUri) {
         Map<String, Object> root = new HashMap<>();
-        Map<String, Object> settings = UserDefinedMicroProfileSettings.getInstance(project).toSettingsForMicroProfileLS();
+        UserDefinedMicroProfileSettings microProfileSettings = UserDefinedMicroProfileSettings.getInstance(project);
+        Map<String, Object> settings = microProfileSettings != null ? microProfileSettings.toSettingsForMicroProfileLS() : Collections.emptyMap();
         root.put("settings", settings);
 
         Map<String, Object> extendedClientCapabilities = new HashMap<>();
