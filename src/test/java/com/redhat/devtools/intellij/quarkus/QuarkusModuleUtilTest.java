@@ -12,91 +12,91 @@ package com.redhat.devtools.intellij.quarkus;
 
 import org.junit.Test;
 
-import static com.redhat.devtools.intellij.quarkus.QuarkusModuleUtil.APPLICATION_PROPERTIES;
-import static com.redhat.devtools.intellij.quarkus.QuarkusModuleUtil.APPLICATION_YAML;
-import static com.redhat.devtools.intellij.quarkus.QuarkusModuleUtil.MICROPROFILE_CONFIG_PROPERTIES;
+import static com.redhat.devtools.intellij.quarkus.QuarkusModuleUtil.isApplicationPropertiesFileName;
+import static com.redhat.devtools.intellij.quarkus.QuarkusModuleUtil.isApplicationYamlFileName;
+import static com.redhat.devtools.intellij.quarkus.QuarkusModuleUtil.isMicroProfileConfigPropertiesFileName;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class QuarkusModuleUtilTest {
     @Test
     public void checkApplicationPropertiesMatches() {
-        assertTrue(APPLICATION_PROPERTIES.matcher("application.properties").matches());
+        assertTrue(isApplicationPropertiesFileName("application.properties"));
     }
 
     @Test
     public void checkApplicationPropertiesWithOnlyDashDoesntMatch() {
-        assertFalse(APPLICATION_PROPERTIES.matcher("application-.properties").matches());
+        assertFalse(isApplicationPropertiesFileName("application-.properties"));
     }
 
     @Test
     public void checkApplicationPropertiesWithoutDashDoesntMatch() {
-        assertFalse(APPLICATION_PROPERTIES.matcher("applicationdev.properties").matches());
+        assertFalse(isApplicationPropertiesFileName("applicationdev.properties"));
     }
 
     @Test
     public void checkApplicationPropertiesWithProfileMatches() {
-        assertTrue(APPLICATION_PROPERTIES.matcher("application-dev.properties").matches());
+        assertTrue(isApplicationPropertiesFileName("application-dev.properties"));
     }
 
     @Test
     public void checkApplicationYAMLMatches() {
-        assertTrue(APPLICATION_YAML.matcher("application.yaml").matches());
+        assertTrue(isApplicationYamlFileName("application.yaml"));
     }
 
     @Test
     public void checkApplicationYAMLWithOnlyDashDoesntMatch() {
-        assertFalse(APPLICATION_YAML.matcher("application-.yaml").matches());
+        assertFalse(isApplicationYamlFileName("application-.yaml"));
     }
 
     @Test
     public void checkApplicationYAMLWithoutDashDoesntMatch() {
-        assertFalse(APPLICATION_YAML.matcher("applicationdev.yaml").matches());
+        assertFalse(isApplicationYamlFileName("applicationdev.yaml"));
     }
 
     @Test
     public void checkApplicationYAMLWithProfileMatches() {
-        assertTrue(APPLICATION_YAML.matcher("application-dev.yaml").matches());
+        assertTrue(isApplicationYamlFileName("application-dev.yaml"));
     }
 
     @Test
     public void checkApplicationYMLMatches() {
-        assertTrue(APPLICATION_YAML.matcher("application.yml").matches());
+        assertTrue(isApplicationYamlFileName("application.yml"));
     }
 
     @Test
     public void checkApplicationYMLWithOnlyDashDoesntMatch() {
-        assertFalse(APPLICATION_YAML.matcher("application-.yml").matches());
+        assertFalse(isApplicationYamlFileName("application-.yml"));
     }
 
     @Test
     public void checkApplicationYMLWithoutDashDoesntMatch() {
-        assertFalse(APPLICATION_YAML.matcher("applicationdev.yml").matches());
+        assertFalse(isApplicationYamlFileName("applicationdev.yml"));
     }
 
     @Test
     public void checkApplicationYMLWithProfileMatches() {
-        assertTrue(APPLICATION_YAML.matcher("application-dev.yml").matches());
+        assertTrue(isApplicationYamlFileName("application-dev.yml"));
     }
 
     @Test
     public void checkMicroprofileConfigPropertiesMatches() {
-        assertTrue(MICROPROFILE_CONFIG_PROPERTIES.matcher("microprofile-config.properties").matches());
+        assertTrue(isMicroProfileConfigPropertiesFileName("microprofile-config.properties"));
     }
 
     @Test
     public void checkMicroprofileConfigPropertiesWithOnlyDashDoesntMatch() {
-        assertFalse(MICROPROFILE_CONFIG_PROPERTIES.matcher("microprofile-config-.properties").matches());
+        assertFalse(isMicroProfileConfigPropertiesFileName("microprofile-config-.properties"));
     }
 
     @Test
     public void checkMicroprofileConfigPropertiesWithoutDashDoesntMatch() {
-        assertFalse(MICROPROFILE_CONFIG_PROPERTIES.matcher("microprofile-configdev.properties").matches());
+        assertFalse(isMicroProfileConfigPropertiesFileName("microprofile-configdev.properties"));
     }
 
     @Test
     public void checkMicroprofileConfigPropertiesWithProfileMatches() {
-        assertTrue(MICROPROFILE_CONFIG_PROPERTIES.matcher("microprofile-config-dev.properties").matches());
+        assertTrue(isMicroProfileConfigPropertiesFileName("microprofile-config-dev.properties"));
     }
 
 }

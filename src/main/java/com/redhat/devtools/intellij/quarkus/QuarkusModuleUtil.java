@@ -40,9 +40,11 @@ import java.util.regex.Pattern;
 public class QuarkusModuleUtil {
 
     public static final Pattern QUARKUS_STANDARD_VERSIONING = Pattern.compile("(\\d+).(\\d+).(\\d+)(.Final)?(-redhat-\\\\d+)?$");
-    public static final Pattern APPLICATION_PROPERTIES = Pattern.compile("application(-.+)?\\.properties");
-    public static final Pattern MICROPROFILE_CONFIG_PROPERTIES = Pattern.compile("microprofile-config(-.+)?\\.properties");
-    public static final Pattern APPLICATION_YAML = Pattern.compile("application(-.+)?\\.ya?ml");
+    private static final String APPLICATION_BASE = "application";
+    private static final String MICROPROFILE_CONFIG_BASE = "microprofile-config";
+    private static final String PROPERTIES_EXT = ".properties";
+    private static final String YAML_EXT = ".yaml";
+    private static final String YML_EXT = ".yml";
     private static final Logger LOGGER = LoggerFactory.getLogger(QuarkusModuleUtil.class);
     private static final Pattern QUARKUS_CORE_PATTERN = Pattern.compile("quarkus-core-(\\d[a-zA-Z\\d-.]+?).jar");
     private static final Comparator<VirtualFile> ROOT_COMPARATOR = Comparator.comparingInt(r -> r.getPath().length());
@@ -124,16 +126,36 @@ public class QuarkusModuleUtil {
         return uris;
     }
 
+    public static boolean isApplicationPropertiesFileName(@NotNull String name) {
+        return matchesProfiledFileName(name, APPLICATION_BASE, PROPERTIES_EXT);
+    }
+
+    public static boolean isMicroProfileConfigPropertiesFileName(@NotNull String name) {
+        return matchesProfiledFileName(name, MICROPROFILE_CONFIG_BASE, PROPERTIES_EXT);
+    }
+
+    public static boolean isApplicationYamlFileName(@NotNull String name) {
+        return matchesProfiledFileName(name, APPLICATION_BASE, YAML_EXT)
+                || matchesProfiledFileName(name, APPLICATION_BASE, YML_EXT);
+    }
+
+    private static boolean matchesProfiledFileName(@NotNull String name, @NotNull String base, @NotNull String ext) {
+        if (!name.endsWith(ext)) return false;
+        if (!name.startsWith(base)) return false;
+        int stemLength = name.length() - ext.length();
+        return stemLength == base.length()
+                || (stemLength > base.length() + 1 && name.charAt(base.length()) == '-');
+    }
+
     public static boolean isQuarkusPropertiesFile(@NotNull VirtualFile file, @NotNull Project project) {
-        if (APPLICATION_PROPERTIES.matcher(file.getName()).matches() ||
-                MICROPROFILE_CONFIG_PROPERTIES.matcher(file.getName()).matches()) {
+        if (isApplicationPropertiesFileName(file.getName()) || isMicroProfileConfigPropertiesFileName(file.getName())) {
             return isQuarkusModule(file, project);
         }
         return false;
     }
 
     public static boolean isQuarkusYamlFile(@NotNull VirtualFile file) {
-        return APPLICATION_YAML.matcher(file.getName()).matches();
+        return isApplicationYamlFileName(file.getName());
     }
 
     public static boolean isQuarkusYamlFile(@NotNull VirtualFile file, @NotNull Project project) {
