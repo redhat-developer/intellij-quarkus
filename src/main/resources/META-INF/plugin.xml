@@ -6,6 +6,17 @@
     </vendor>
 
     <change-notes><![CDATA[
+    <h3>2.8.0</h3>
+    <ul>
+      <li>Fixed deadlock in ClasspathResourceChangedNotifier</li>
+      <li>Fixed EDT freeze when computing JSON schema</li>
+      <li>Fixed NullPointerException in UserDefinedQuteSettings.getInstance</li>
+      <li>Fixed NullPointerException in PropertiesManager.createSearchQuery</li>
+      <li>Fixed false positive BLANK_CHANNEL_NAME on JAX-RS <code>@DefaultValue</code></li>
+      <li>Fixed missing description for QuteLSPLocalInspectionTool inspection</li>
+    </ul>
+    Learn more in the <a href="https://github.com/redhat-developer/intellij-quarkus/milestone/57?closed=1">changelog</a>.
+
     <h3>2.7.0</h3>
     <ul>
       <li><b>Quarkus Flow support:</b> Ctrl/Cmd-click navigation from <code>@Identifier("...")</code> to its workflow file</li>
