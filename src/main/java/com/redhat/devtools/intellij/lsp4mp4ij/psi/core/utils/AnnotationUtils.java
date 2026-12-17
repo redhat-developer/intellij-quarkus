@@ -188,43 +188,25 @@ public class AnnotationUtils {
 	 */
 	public static String getAnnotationMemberValue(PsiAnnotation annotation, String memberName) {
 		PsiElement member = getAnnotationMemberValueExpression(annotation, memberName);
-		if (member == null) {
-			return null;
-		}
-		if (member instanceof PsiEnumConstant) {
-			// ex : @ConfigRoot(phase = BUILD_AND_RUN_TIME_FIXED)
-			// returns BUILD_AND_RUN_TIME_FIXED
-			return ((PsiEnumConstant) member).getName();
-		}
 		if (member instanceof PsiReference reference) {
 			// ex: @Path(MY_CONSTANTS) where MY_CONSTANTS is a Java field.
 			member = reference.resolve();
 		}
-		if (member instanceof PsiEnumConstant) {
-			// ex : @ConfigRoot(phase = io.quarkus.runtime.annotations.ConfigPhase.BUILD_AND_RUN_TIME_FIXED)
-			// returns BUILD_AND_RUN_TIME_FIXED
-			return ((PsiEnumConstant) member).getName();
-		}
-		if (member instanceof PsiField field) {
+		return switch (member) {
+			case null -> null;
+			// ex: @ConfigRoot(phase = BUILD_AND_RUN_TIME_FIXED) returns BUILD_AND_RUN_TIME_FIXED
+			case PsiEnumConstant enumConstant -> enumConstant.getName();
 			// ex: private static final String MY_CONSTANTS = "foo";
-			member = field.getInitializer();
-		}
-		if (member == null) {
-			return null;
-		}
-		String value = null;
-		if (member instanceof PsiLiteralExpression literalExpression) {
-			// ex : @Path("foo") --> foo
-			value = literalExpression.getText();
-		} else {
-			value = member.getText();
-		}
-		if (value == null) {
-			return null;
-		}
-		// Remove double quote if needed.
-		if (value.length() > 1 && value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"') {
-			value = value.substring(1, value.length() - 1);
+			case PsiField field -> removeQuotes(field.getInitializer());
+			// ex: @Path("foo") returns foo
+			default -> removeQuotes(member);
+		};
+	}
+
+	private static String removeQuotes(PsiElement element) {
+		String value = element != null ? element.getText() : null;
+		if (value != null && value.length() > 1 && value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"') {
+			return value.substring(1, value.length() - 1);
 		}
 		return value;
 	}
